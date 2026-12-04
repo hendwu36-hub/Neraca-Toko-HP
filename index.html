@@ -2,13 +2,14 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Neraca Toko HP</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#16305a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Neraca HP">
 <style>
 :root{--bg1:#f8edc6;--bg2:#fdf6df;--card:#fffdf4;--tx:#3a2f1a;--mu:#7d6c45;--pr:#c58a1d;--ok:#16794a;--bad:#c0392b;--bd:#e6d7a3;--hd:linear-gradient(135deg,#16305a,#2a6f97 60%,#1f8a8a);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#1d1810;--bg2:#2a2312;--card:#2e2716;--tx:#f5ebcf;--mu:#c2b185;--pr:#e8b84a;--ok:#4ade80;--bad:#f87171;--bd:#4a3f22;color-scheme:dark}}
 :root[data-theme="dark"]{--bg1:#1d1810;--bg2:#2a2312;--card:#2e2716;--tx:#f5ebcf;--mu:#c2b185;--pr:#e8b84a;--ok:#4ade80;--bad:#f87171;--bd:#4a3f22;color-scheme:dark}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:104px;background:radial-gradient(circle at 12% 6%,rgba(255,255,255,.55),transparent 40%),radial-gradient(circle at 90% 40%,rgba(232,184,74,.25),transparent 45%),linear-gradient(160deg,var(--bg1),var(--bg2));background-color:var(--bg1);background-attachment:fixed;min-height:100vh}
-header{position:relative;overflow:hidden;display:flex;gap:14px;align-items:center;background:var(--hd);color:#fff;padding:20px 16px 24px;border-radius:0 0 28px 28px;box-shadow:0 10px 24px rgba(22,48,90,.4),inset 0 -4px 0 rgba(0,0,0,.18)}
+header{position:relative;overflow:hidden;display:block;background:var(--hd);color:#fff;padding:20px 16px 24px;border-radius:0 0 28px 28px;box-shadow:0 10px 24px rgba(22,48,90,.4),inset 0 -4px 0 rgba(0,0,0,.18)}
 header::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);animation:sh 5s infinite}
 @keyframes sh{0%,60%{left:-80px}100%{left:115%}}
 .orb{position:absolute;right:-30px;top:-40px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(255,215,100,.55),transparent 65%);animation:fl 6s ease-in-out infinite}
@@ -68,12 +69,17 @@ nav button:active{transform:none}
 #rc{margin:0 0 14px;font:12.5px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto;background:#fff;color:#111;padding:10px;border-radius:10px}
 @media print{body>*:not(#rcw){display:none!important}#rcw{position:static;background:none;padding:0;display:block}#rcw .md{box-shadow:none;max-width:none;background:#fff;padding:0}#rcw .bt{display:none}#rc{padding:0;overflow:visible}@page{margin:4mm}}
 #au{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(circle at 15% 8%,rgba(255,255,255,.55),transparent 40%),linear-gradient(160deg,var(--bg1),var(--bg2))}#au.hide{display:none}.au{text-align:center;max-width:380px}.au label{text-align:left}.au .ph{animation:fl 3.2s ease-in-out infinite}
+.tb{position:relative;display:flex;align-items:center;gap:8px;margin-bottom:12px}.hm{position:relative;display:flex;gap:14px;align-items:center}.fx{flex:1}
+.hb{width:40px;height:40px;border-radius:13px;padding:0;font-size:18px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:0 3px 0 rgba(0,0,0,.25)}.hb.t{width:auto;padding:0 13px;font-size:13px;background:linear-gradient(180deg,#f6d775,#d9a42e);color:#3b2a05;border:0;box-shadow:0 3px 0 #9a6f12}
+@keyframes spn{to{transform:rotate(360deg)}}.spin{display:inline-block;animation:spn .8s linear infinite}
+.pw{position:relative}.pw input{padding-right:46px}.eye{position:absolute;right:2px;bottom:2px;background:none;box-shadow:none;padding:8px 11px;font-size:18px;color:var(--tx)}.eye:active{transform:none}
 </style></head><body>
-<header><div class="orb"></div><div class="ph">📱</div><div style="position:relative"><h1>Neraca Toko HP</h1><small>Catat penjualan, stok, dan laporan keuangan toko HP Anda dalam satu aplikasi</small><span id="dt" class="pill"></span> <span id="cl" class="pill"></span></div></header>
+<header><div class="orb"></div><div class="tb"><span id="cl" class="pill" style="margin:0"></span><span class="fx"></span><button class="hb t" id="bi" onclick="installApp()" style="display:none">📲 Pasang</button><button class="hb" onclick="refreshApp()" title="Muat ulang aplikasi"><span id="br">🔄</span></button><button class="hb" onclick="openProfile()" title="Akun">👤</button></div>
+<div class="hm"><div class="ph">📱</div><div><h1>Neraca Toko HP</h1><small>Catat penjualan, stok, dan laporan keuangan toko HP Anda dalam satu aplikasi</small><span id="dt" class="pill"></span></div></div></header>
 <main id="m"></main>
 <nav id="n"></nav>
 <div id="au"><div class="md au"><div class="ph" style="margin:0 auto 10px">📱</div><h2 style="margin:0 0 4px">Neraca Toko HP</h2><p class="mu">Masuk atau daftar untuk menyimpan data di akun Anda dan memakainya di perangkat mana pun.</p>
-<label>Email<input id="au_e" type="email" autocomplete="email"></label><label style="margin-top:8px">Kata sandi<input id="au_p" type="password" autocomplete="current-password"></label>
+<label>Email<input id="au_e" type="email" autocomplete="email"></label><label style="margin-top:8px">Kata sandi<div class="pw"><input id="au_p" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')authEmail('in')"><button type="button" class="eye" onclick="tg('au_p',this)">👁️</button></div></label>
 <p id="au_err" class="bad" style="margin:8px 0 0;font-size:13px"></p>
 <div class="bt"><button style="flex:1" onclick="authEmail('in')">Masuk</button><button class="s" style="flex:1" onclick="authEmail('up')">Daftar</button></div>
 <button class="s" style="width:100%;margin-top:10px" onclick="authGoogle()">Masuk dengan Google</button>
@@ -101,7 +107,7 @@ function render(){
 function ask(m,f){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="md"><p>${m}</p><div class="bt"><button class="s" id="no">Batal</button><button class="dd" id="yes">Ya, hapus</button></div></div>`;document.body.appendChild(o);o.querySelector('#no').onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()};o.querySelector('#yes').onclick=()=>{o.remove();f()}}
 function alert2(m){const e=document.createElement('div');e.textContent=m;e.style.cssText='position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 12px);background:#c0392b;color:#fff;padding:12px;border-radius:12px;z-index:30;box-shadow:0 6px 18px rgba(0,0,0,.4)';document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 const allS=()=>[...db.sales,...db.svc.map(x=>({...x,cat:'Layanan: '+x.type}))],isV=s=>s.k==='svc',lbl=s=>isV(s)?`${s.type} ${s.prov||''}${s.tgt?' → '+s.tgt:''}`.trim():s.name;
-function saleRow(s,x){const z=isV(s),a=z?'V':'S';return `<div class="row"><div><p><b>${z?'🔌 ':''}${esc(lbl(s))}</b> ${due(s)>0?'<span class="tag u">Piutang '+rp(due(s))+'</span>':''}</p>
+function saleRow(s,x){const z=isV(s),a=z?'V':'S';return `<div class="row"><div><p><b>${z?'👛 ':''}${esc(lbl(s))}</b> ${due(s)>0?'<span class="tag u">Piutang '+rp(due(s))+'</span>':''}</p>
 <p class="mu">${z?'Nominal '+rp(s.nom):s.qty+' '+(s.unit||'pcs')+' × '+rp(s.price)} · ${s.pay}${s.cust?' · '+esc(s.cust):''}${s.note?' · '+esc(s.note):''}</p>
 ${x?`<div class="bt"><button class="s" onclick="edit${a}(${s.id})">✏️ Ubah</button>${due(s)>0?`<button class="s g2" onclick="pay${a}(${s.id})">✅ Lunasi</button>`:''}<button class="s" onclick="nota('${a}',${s.id})">🖨️ Nota</button><button class="s d" onclick="del${a}(${s.id})">🗑️ Hapus</button></div>`:''}</div>
 <div style="text-align:right"><b>${rp(tot(s))}</b><p class="mu ${prof(s)>=0?'ok':'bad'}">Laba ${rp(prof(s))}</p></div></div>`}
@@ -204,7 +210,7 @@ function lap(){
 <div class="card"><h3>Rekap harian</h3>${T(['Tanggal','Trx','Omzet','Laba'],days.map(d=>`<tr><td>${d[0].slice(8)}/${d[0].slice(5,7)}</td><td>${d[1]}</td><td>${rp(d[2])}</td><td>${rp(dayP[d[0]])}</td></tr>`).join('')||'<tr><td>-</td></tr>')}</div>
 <div class="card"><h3>Piutang pelanggan</h3>${pu.map(s=>`<div class="row"><div><p><b>${esc(s.cust)||'Tanpa nama'}</b></p><p class="mu">${esc(lbl(s))} · ${fmtD(s.date)}</p></div><b class="bad">${rp(due(s))}</b></div>`).join('')||'<p class="mu">Tidak ada piutang.</p>'}</div>`}
 function data(){return `<div class="card"><h3>🏪 Profil toko (untuk nota)</h3><div class="g"><label class="w">Nama toko<input id="sh_n" value="${esc(db.shop.name)}"></label><label class="w">Alamat / telepon<input id="sh_a" value="${esc(db.shop.addr)}"></label></div><div class="bt" style="margin-top:10px"><button onclick="saveShop()">Simpan profil</button></div></div>
-<div class="card"><h3>☁️ Akun &amp; sinkronisasi</h3><p class="mu">Data otomatis tersimpan di akun Anda. Masuk dengan email atau akun Google yang sama di perangkat lain untuk melihat data yang sama. Pakai satu perangkat dalam satu waktu agar tidak saling menimpa.</p><p class="mu">Masuk sebagai <b>${esc(UEMAIL)}</b></p><p><b id="cl2">${{loc:'💾 Belum masuk',cloud:'☁️ Tersimpan di akun',busy:'⏳ Menyinkronkan…',err:'⚠️ Gagal sinkron'}[SS]}</b></p><div class="bt"><button onclick="syncNow()">🔄 Sinkronkan sekarang</button><button class="s d" onclick="doLogout()">Keluar</button></div></div>
+<div class="card"><h3>☁️ Akun &amp; sinkronisasi</h3><p class="mu">Data otomatis tersimpan di akun Anda. Masuk dengan email atau akun Google yang sama di perangkat lain untuk melihat data yang sama. Pakai satu perangkat dalam satu waktu agar tidak saling menimpa.</p><p class="mu">Masuk sebagai <b>${esc(UEMAIL)}</b></p><p><b id="cl2">${{loc:'💾 Belum masuk',cloud:'☁️ Tersimpan di akun',busy:'⏳ Menyinkronkan…',err:'⚠️ Gagal sinkron'}[SS]}</b></p><div class="bt"><button onclick="syncNow()">🔄 Sinkronkan sekarang</button><button class="s" onclick="openProfile()">👤 Akun</button><button class="s d" onclick="doLogout()">Keluar</button></div></div>
 <div class="card"><h3>💾 Cadangkan &amp; pulihkan</h3><p class="mu">Data tersimpan di peramban perangkat ini. Salin teks di bawah dan simpan di tempat aman (catatan/WhatsApp) sebagai cadangan; tempel kembali untuk memulihkan di perangkat lain.</p>
 <textarea id="bk">${esc(JSON.stringify(db))}</textarea><div class="bt" style="margin-top:10px"><button onclick="cp()">Salin cadangan</button><button class="s" onclick="rs()">Pulihkan dari teks</button></div></div>
 <div class="card"><h3>Hapus semua data</h3><button class="dd" onclick="rz()">🗑️ Hapus semua data</button></div>`}
@@ -212,9 +218,9 @@ function cp(){const t=document.getElementById('bk');t.select();try{navigator.cli
 function rs(){try{const o=JSON.parse(v('bk'));if(!Array.isArray(o.sales)||!Array.isArray(o.exp))throw 0;o.stock=o.stock||[];o.svc=o.svc||[];o.shop=o.shop||db.shop;db=o;save();alert2('Data dipulihkan.');render()}catch(e){alert2('Teks cadangan tidak valid.')}}
 function rz(){ask('Hapus SEMUA data penjualan, stok, dan biaya? Tindakan ini tidak bisa dibatalkan.',()=>{db={sales:[],exp:[],stock:[],svc:[],shop:db.shop};save();render()})}
 const SVC=['Pulsa','Paket data','Dompet digital','Token listrik','Tagihan listrik','WiFi/Internet','BPJS','PDAM','Lainnya'],PROV=['DANA','OVO','GoPay','ShopeePay','LinkAja','Telkomsel','Indosat','XL','Axis','Tri','Smartfren','PLN','Indihome','Biznet','BPJS Kesehatan','BPJS Ketenagakerjaan','PDAM'];
-const segC=()=>`<div class="seg"><button class="${jt==='brg'?'on':''}" onclick="jt='brg';render()">📦 Barang</button><button class="${jt==='svc'?'on':''}" onclick="jt='svc';render()">🔌 Layanan Saldo</button></div>`;
+const segC=()=>`<div class="seg"><button class="${jt==='brg'?'on':''}" onclick="jt='brg';render()">📦 Barang</button><button class="${jt==='svc'?'on':''}" onclick="jt='svc';render()">👛 Layanan Saldo</button></div>`;
 function formSvc(){const s=db.svc.find(x=>x.id===evId)||{date:fd,type:SVC[0],pay:'Tunai'};
- return `<div class="card"><h3>${evId?'✏️ Ubah':'🔌 Catat'} layanan saldo / tagihan</h3><div class="g">
+ return `<div class="card"><h3>${evId?'✏️ Ubah':'👛 Catat'} layanan saldo / tagihan</h3><div class="g">
 <label>Tanggal<input id="v_date" type="date" value="${s.date}"></label><label>Jenis layanan<select id="v_type">${opt(SVC,s.type)}</select></label>
 <label class="w">Provider / aplikasi<input id="v_prov" list="pv" value="${esc(s.prov)}" placeholder="DANA, OVO, Telkomsel, PLN…"><datalist id="pv">${PROV.map(p=>`<option>${p}</option>`).join('')}</datalist></label>
 <label class="w">No. tujuan / ID pelanggan<input id="v_tgt" inputmode="numeric" value="${esc(s.tgt)}"></label>
@@ -250,21 +256,48 @@ async function syncNow(){if(!cdb)return alert2('Belum masuk akun.');SS='busy';st
 const EMPTY=()=>({sales:[],exp:[],stock:[],svc:[],shop:{name:'Toko HP',addr:''}});
 window.onLogin=async u=>{uid=u.uid;UEMAIL=u.email||'';LK='kasTokoHP_'+uid;db=EMPTY();try{const r=localStorage.getItem(LK);if(r){db=JSON.parse(r);db.stock=db.stock||[];db.svc=db.svc||[];db.shop=db.shop||EMPTY().shop}}catch(e){}cdb=true;lastJ={};tab='home';render();SS='busy';st0();try{await pull()}catch(e){SS='err';st0()}};
 window.onLogout=()=>{cdb=null;uid=null;UEMAIL='';db=EMPTY();lastJ={};SS='loc';tab='home';render()};
+
+const tg=(id,b)=>{const i=document.getElementById(id),h=i.type==='password';i.type=h?'text':'password';b.textContent=h?'🙈':'👁️'};
+const pwf=(id,l,ac)=>`<label style="display:block;margin-top:8px;text-align:left">${l}<div class="pw"><input id="${id}" type="password" autocomplete="${ac}"><button type="button" class="eye" onclick="tg('${id}',this)">👁️</button></div></label>`;
+const closeOv=()=>{const o=document.getElementById('pfo');if(o)o.remove()};
+function openProfile(){const I=window.fbInfo&&fbInfo();if(!I)return alert2('Belum masuk.');
+ const o=document.createElement('div');o.className='ov';o.id='pfo';o.onclick=e=>{if(e.target===o)closeOv()};
+ o.innerHTML=`<div class="md" style="max-height:88vh;overflow:auto;max-width:380px"><h3>👤 Akun saya</h3><p class="mu" style="margin:0">Masuk sebagai</p><p style="margin:0 0 4px"><b>${esc(I.email)}</b></p><p class="mu">Cara masuk: ${[I.pw?'Email &amp; kata sandi':'',I.g?'Google':''].filter(Boolean).join(' + ')}</p>
+${I.pw?`<h3 style="margin-top:14px">🔑 Ganti kata sandi</h3>${pwf('pf_c','Kata sandi saat ini','current-password')}${pwf('pf_n','Kata sandi baru (min. 6 karakter)','new-password')}${pwf('pf_n2','Ulangi kata sandi baru','new-password')}<div class="bt"><button onclick="pwSave()">Simpan kata sandi</button></div>`:'<p class="mu" style="margin-top:12px">Kata sandi akun Google dikelola oleh Google.</p>'}
+<div class="bt" style="margin-top:16px"><button class="s d" onclick="closeOv();doLogout()">Keluar akun</button><button class="s" onclick="closeOv()">Tutup</button></div>
+<h3 style="margin-top:18px;color:var(--bad)">⚠️ Hapus akun</h3><p class="mu">Akun dan semua data penjualan, stok, dan biaya dihapus permanen.</p>${I.pw?pwf('pf_dp','Kata sandi untuk konfirmasi','current-password'):'<p class="mu">Anda akan diminta masuk dengan Google sekali lagi.</p>'}<div class="bt"><button class="dd" onclick="accDel()">Hapus akun saya</button></div></div>`;
+ document.body.appendChild(o)}
+async function pwSave(){const c=v('pf_c'),n=v('pf_n'),n2=v('pf_n2');if(!c||!n)return alert2('Isi semua kolom.');if(n.length<6)return alert2('Kata sandi baru minimal 6 karakter.');if(n!==n2)return alert2('Konfirmasi kata sandi tidak sama.');
+ const r=await fbChangePw(c,n);if(r.err)return alert2(r.err);closeOv();alert2('Kata sandi berhasil diganti.')}
+function accDel(){const I=fbInfo(),pw=I.pw?v('pf_dp'):'';if(I.pw&&!pw)return alert2('Isi kata sandi untuk konfirmasi.');
+ ask('Hapus akun dan SEMUA data secara permanen? Tindakan ini tidak bisa dibatalkan.',async()=>{const lk=LK;clearTimeout(pt);const was=cdb;cdb=null;const r=await fbDeleteAccount(pw);if(r.err){cdb=was;return alert2(r.err)}try{localStorage.removeItem(lk)}catch(e){}closeOv();alert2('Akun dihapus.')})}
+async function refreshApp(){document.getElementById('br').classList.add('spin');try{if(pt){clearTimeout(pt);pt=null;if(cdb)await push()}}catch(e){}try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}
+let dp=null;const isSA=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});addEventListener('appinstalled',()=>{document.getElementById('bi').style.display='none'});
+if(!isSA())document.getElementById('bi').style.display='';
+async function installApp(){if(dp){dp.prompt();try{await dp.userChoice}catch(e){}dp=null;return}
+ const o=document.createElement('div');o.className='ov';o.onclick=e=>{if(e.target===o)o.remove()};
+ o.innerHTML=`<div class="md" style="max-width:380px"><h3>📲 Pasang aplikasi</h3><p><b>iPhone / iPad (Safari):</b> ketuk tombol Bagikan (kotak dengan panah ke atas), lalu pilih <b>Tambah ke Layar Utama</b>.</p><p><b>Android (Chrome):</b> ketuk menu ⋮, lalu pilih <b>Pasang aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</p><p><b>Komputer (Chrome/Edge):</b> klik ikon pasang di ujung kolom alamat.</p><div class="bt"><button class="s" id="ix">Tutup</button></div></div>`;
+ document.body.appendChild(o);o.querySelector('#ix').onclick=()=>o.remove()}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 render();
 </script><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,sendPasswordResetEmail,signOut,updatePassword,reauthenticateWithCredential,EmailAuthProvider,reauthenticateWithPopup,deleteUser} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,deleteDoc,getDocs,collection} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 // ISI DENGAN KONFIGURASI DARI FIREBASE (lihat PETUNJUK.md)
 const firebaseConfig={apiKey:"AIzaSyCRffdvXi2PTD_41Ob1D4r_5yzBJq8Uv9g",authDomain:"neraca-toko-hp.firebaseapp.com",projectId:"neraca-toko-hp",storageBucket:"neraca-toko-hp.firebasestorage.app",messagingSenderId:"1083487343996",appId:"1:1083487343996:web:6ff663e5e162daceadc0f9"};
 const $=id=>document.getElementById(id),err=m=>{$('au_err').textContent=m||''};
 if(firebaseConfig.apiKey.startsWith('ISI')){err('Konfigurasi Firebase belum diisi. Ikuti PETUNJUK.md lalu isi firebaseConfig di index.html.')}else{
 const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=getFirestore(app);auth.languageCode='id';let U=null;
-const em=e=>({'auth/invalid-credential':'Email atau kata sandi salah.','auth/wrong-password':'Email atau kata sandi salah.','auth/user-not-found':'Akun tidak ditemukan. Silakan daftar.','auth/email-already-in-use':'Email sudah terdaftar. Silakan masuk.','auth/weak-password':'Kata sandi minimal 6 karakter.','auth/invalid-email':'Format email tidak valid.','auth/network-request-failed':'Tidak ada koneksi internet.','auth/popup-closed-by-user':'','auth/too-many-requests':'Terlalu banyak percobaan. Coba lagi nanti.','auth/unauthorized-domain':'Domain situs ini belum diizinkan di Firebase.'}[e.code]??('Gagal: '+(e.code||e.message)));
+const em=e=>({'auth/invalid-credential':'Email atau kata sandi salah.','auth/wrong-password':'Email atau kata sandi salah.','auth/user-not-found':'Akun tidak ditemukan. Silakan daftar.','auth/email-already-in-use':'Email sudah terdaftar. Silakan masuk.','auth/weak-password':'Kata sandi minimal 6 karakter.','auth/invalid-email':'Format email tidak valid.','auth/network-request-failed':'Tidak ada koneksi internet.','auth/popup-closed-by-user':'','auth/too-many-requests':'Terlalu banyak percobaan. Coba lagi nanti.','auth/requires-recent-login':'Sesi terlalu lama. Keluar, masuk lagi, lalu ulangi.','auth/user-mismatch':'Akun yang dipakai tidak sama dengan akun saat ini.','auth/unauthorized-domain':'Domain situs ini belum diizinkan di Firebase.'}[e.code]??('Gagal: '+(e.code||e.message)));
 window.authEmail=async m=>{err();const e=$('au_e').value.trim(),p=$('au_p').value;if(!e||!p)return err('Isi email dan kata sandi.');try{m==='up'?await createUserWithEmailAndPassword(auth,e,p):await signInWithEmailAndPassword(auth,e,p)}catch(x){err(em(x))}};
 window.authGoogle=async()=>{err();try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(x){err(em(x))}};
 window.authReset=async()=>{err();const e=$('au_e').value.trim();if(!e)return err('Isi email dulu, lalu klik Lupa kata sandi.');try{await sendPasswordResetEmail(auth,e);err('Tautan atur ulang kata sandi dikirim ke email Anda (cek folder spam).')}catch(x){err(em(x))}};
 window.doLogout=()=>signOut(auth);
+window.fbInfo=()=>U?{email:U.email||'',pw:U.providerData.some(p=>p.providerId==='password'),g:U.providerData.some(p=>p.providerId==='google.com')}:null;
+window.fbChangePw=async(c,n)=>{try{await reauthenticateWithCredential(U,EmailAuthProvider.credential(U.email,c));await updatePassword(U,n);return{}}catch(x){return{err:em(x)}}};
+window.fbDeleteAccount=async pw=>{try{if(pw)await reauthenticateWithCredential(U,EmailAuthProvider.credential(U.email,pw));else await reauthenticateWithPopup(U,new GoogleAuthProvider());const q=await getDocs(collection(fs,'users',U.uid,'data'));for(const d of q.docs)await deleteDoc(d.ref);await deleteUser(U);return{}}catch(x){return{err:em(x)}}};
 window.fbCol=()=>{const c=collection(fs,'users',U.uid,'data');return{doc:k=>({set:x=>setDoc(doc(c,k),x),delete:()=>deleteDoc(doc(c,k)),get:async()=>{const s=await getDoc(doc(c,k));return{exists:s.exists(),data:()=>s.data()}}}),get:async()=>{const q=await getDocs(c);return{docs:q.docs.map(d=>({id:d.id,data:()=>d.data()}))}}}};
 onAuthStateChanged(auth,u=>{U=u;if(u){$('au').classList.add('hide');window.onLogin({uid:u.uid,email:u.email})}else{$('au').classList.remove('hide');window.onLogout()}});
 }
