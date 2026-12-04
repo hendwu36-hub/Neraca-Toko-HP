@@ -85,6 +85,7 @@ nav button:active{transform:none}
 <div class="bt"><button style="flex:1" onclick="authEmail('in')">Masuk</button><button class="s" style="flex:1" onclick="authEmail('up')">Daftar</button></div>
 <button class="s" style="width:100%;margin-top:10px" onclick="authGoogle()">Masuk dengan Google</button>
 <button id="bi2" style="width:100%;margin-top:14px;display:none" onclick="installApp()">📲 Pasang aplikasi di HP</button>
+<button class="s" style="width:100%;margin-top:10px" onclick="shareApp()">📤 Bagikan aplikasi</button>
 <p style="margin:12px 0 0"><a href="#" onclick="authReset();return false">Lupa kata sandi?</a></p></div></div>
 <script>
 const WI=`<svg viewBox="0 0 33 32" width="1.25em" height="1.25em" style="vertical-align:-.28em" aria-hidden="true"><path d="M23 7a3 3 0 0 1 3 3M23 4a6 6 0 0 1 6 6M23 1a9 9 0 0 1 9 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="4" y="7" width="14" height="9" rx="1.6" transform="rotate(-14 11 11)" fill="currentColor" stroke="var(--card)" stroke-width="1.3"/><rect x="1.5" y="13" width="22" height="16" rx="3.5" fill="currentColor"/><rect x="16.5" y="18" width="9" height="6.5" rx="3.2" fill="currentColor" stroke="var(--card)" stroke-width="1.3"/><circle cx="21.7" cy="21.2" r="1.3" fill="var(--card)"/></svg>`;
@@ -108,7 +109,7 @@ function render(){
  document.getElementById('m').innerHTML=({home,jual,stok,biaya,lap,data})[tab]();
 }
 function ask(m,f){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="md"><p>${m}</p><div class="bt"><button class="s" id="no">Batal</button><button class="dd" id="yes">Ya, hapus</button></div></div>`;document.body.appendChild(o);o.querySelector('#no').onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()};o.querySelector('#yes').onclick=()=>{o.remove();f()}}
-function alert2(m){const e=document.createElement('div');e.textContent=m;e.style.cssText='position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 12px);background:#c0392b;color:#fff;padding:12px;border-radius:12px;z-index:30;box-shadow:0 6px 18px rgba(0,0,0,.4)';document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+function alert2(m,ok){const e=document.createElement('div');e.textContent=m;e.style.cssText='position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 12px);background:'+(ok?'#16794a':'#c0392b')+';color:#fff;padding:12px;border-radius:12px;z-index:30;box-shadow:0 6px 18px rgba(0,0,0,.4)';document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 const allS=()=>[...db.sales,...db.svc.map(x=>({...x,cat:'Layanan: '+x.type}))],isV=s=>s.k==='svc',lbl=s=>isV(s)?`${s.type} ${s.prov||''}${s.tgt?' → '+s.tgt:''}`.trim():s.name;
 function saleRow(s,x){const z=isV(s),a=z?'V':'S';return `<div class="row"><div><p><b>${z?WI+' ':''}${esc(lbl(s))}</b> ${due(s)>0?'<span class="tag u">Piutang '+rp(due(s))+'</span>':''}</p>
 <p class="mu">${z?'Nominal '+rp(s.nom):s.qty+' '+(s.unit||'pcs')+' × '+rp(s.price)} · ${s.pay}${s.cust?' · '+esc(s.cust):''}${s.note?' · '+esc(s.note):''}</p>
@@ -214,6 +215,7 @@ function lap(){
 <div class="card"><h3>Piutang pelanggan</h3>${pu.map(s=>`<div class="row"><div><p><b>${esc(s.cust)||'Tanpa nama'}</b></p><p class="mu">${esc(lbl(s))} · ${fmtD(s.date)}</p></div><b class="bad">${rp(due(s))}</b></div>`).join('')||'<p class="mu">Tidak ada piutang.</p>'}</div>`}
 function data(){return `<div class="card"><h3>🏪 Profil toko (untuk nota)</h3><div class="g"><label class="w">Nama toko<input id="sh_n" value="${esc(db.shop.name)}"></label><label class="w">Alamat / telepon<input id="sh_a" value="${esc(db.shop.addr)}"></label></div><div class="bt" style="margin-top:10px"><button onclick="saveShop()">Simpan profil</button></div></div>
 <div class="card"><h3>☁️ Akun &amp; sinkronisasi</h3><p class="mu">Data otomatis tersimpan di akun Anda. Masuk dengan email atau akun Google yang sama di perangkat lain untuk melihat data yang sama. Pakai satu perangkat dalam satu waktu agar tidak saling menimpa.</p><p class="mu">Masuk sebagai <b>${esc(UEMAIL)}</b></p><p><b id="cl2">${{loc:'💾 Belum masuk',cloud:'☁️ Tersimpan di akun',busy:'⏳ Menyinkronkan…',err:'⚠️ Gagal sinkron'}[SS]}</b></p><div class="bt"><button onclick="syncNow()">🔄 Sinkronkan sekarang</button><button class="s" onclick="openProfile()">👤 Akun</button><button class="s d" onclick="doLogout()">Keluar</button></div></div>
+<div class="card"><h3>📤 Bagikan aplikasi</h3><p class="mu">Kirim aplikasi ini ke teman atau sesama pemilik toko lewat WhatsApp atau aplikasi lain. Data Anda tidak ikut terkirim; mereka mendaftar dengan akunnya sendiri.</p><button onclick="shareApp()">📤 Bagikan sekarang</button></div>
 <div class="card"><h3>💾 Cadangkan &amp; pulihkan</h3><p class="mu">Data tersimpan di peramban perangkat ini. Salin teks di bawah dan simpan di tempat aman (catatan/WhatsApp) sebagai cadangan; tempel kembali untuk memulihkan di perangkat lain.</p>
 <textarea id="bk">${esc(JSON.stringify(db))}</textarea><div class="bt" style="margin-top:10px"><button onclick="cp()">Salin cadangan</button><button class="s" onclick="rs()">Pulihkan dari teks</button></div></div>
 <div class="card"><h3>Hapus semua data</h3><button class="dd" onclick="rz()">🗑️ Hapus semua data</button></div>`}
@@ -283,6 +285,13 @@ async function installApp(){if(dp){dp.prompt();try{await dp.userChoice}catch(e){
  o.innerHTML=`<div class="md" style="max-width:380px"><h3>📲 Pasang aplikasi</h3><p><b>iPhone / iPad (Safari):</b> ketuk tombol Bagikan (kotak dengan panah ke atas), lalu pilih <b>Tambah ke Layar Utama</b>.</p><p><b>Android (Chrome):</b> ketuk menu ⋮, lalu pilih <b>Pasang aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</p><p><b>Komputer (Chrome/Edge):</b> klik ikon pasang di ujung kolom alamat.</p><div class="bt"><button class="s" id="ix">Tutup</button></div></div>`;
  document.body.appendChild(o);o.querySelector('#ix').onclick=()=>o.remove()}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+async function shareApp(){const u=location.origin+location.pathname.replace(/index\.html$/,''),d={title:'Neraca Toko HP',text:'Aplikasi pencatatan penjualan, stok, dan laporan keuangan toko HP. Coba di sini:',url:u};
+ if(navigator.share){try{await navigator.share(d);return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(u);alert2('Tautan aplikasi disalin. Tempel ke chat teman Anda.',true);return}catch(e){}
+ const o=document.createElement('div');o.className='ov';o.onclick=e=>{if(e.target===o)o.remove()};
+ o.innerHTML=`<div class="md" style="max-width:380px"><h3>📤 Bagikan aplikasi</h3><p class="mu">Salin tautan ini dan kirim ke teman Anda:</p><input id="shl" readonly value="${esc(u)}" onfocus="this.select()"><div class="bt" style="margin-top:12px"><button class="s" id="sx">Tutup</button></div></div>`;
+ document.body.appendChild(o);o.querySelector('#sx').onclick=()=>o.remove();setTimeout(()=>{const i=document.getElementById('shl');i.focus();i.select()},50)}
 render();
 </script><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
