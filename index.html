@@ -73,8 +73,9 @@ nav button:active{transform:none}
 .hb{width:40px;height:40px;border-radius:13px;padding:0;font-size:18px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:0 3px 0 rgba(0,0,0,.25)}.hb.t{width:auto;padding:0 13px;font-size:13px;background:linear-gradient(180deg,#f6d775,#d9a42e);color:#3b2a05;border:0;box-shadow:0 3px 0 #9a6f12}
 @keyframes spn{to{transform:rotate(360deg)}}.spin{display:inline-block;animation:spn .8s linear infinite}
 .pw{position:relative}.pw input{padding-right:46px}.eye{position:absolute;right:2px;bottom:2px;background:none;box-shadow:none;padding:8px 11px;font-size:18px;color:var(--tx)}.eye:active{transform:none}
+.hb.rf{background:none;border:0;box-shadow:none;width:42px;height:42px;display:grid;place-items:center}.hb.rf:active{transform:scale(.9)}
 </style></head><body>
-<header><div class="orb"></div><div class="tb"><span id="cl" class="pill" style="margin:0"></span><span class="fx"></span><button class="hb t" id="bi" onclick="installApp()" style="display:none">📲 Pasang</button><button class="hb" onclick="refreshApp()" title="Muat ulang aplikasi"><span id="br">🔄</span></button><button class="hb" onclick="openProfile()" title="Akun">👤</button></div>
+<header><div class="orb"></div><div class="tb"><span id="cl" class="pill" style="margin:0"></span><span class="fx"></span><button class="hb t" id="bi" onclick="installApp()" style="display:none">📲 Pasang</button><button class="hb rf" onclick="refreshApp()" title="Muat ulang aplikasi"><span id="br" style="display:block"><svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#6fc79a" fill-opacity=".9"/><path d="M34.6 26.85A11 11 0 1 1 31.07 15.57" fill="none" stroke="#fff" stroke-width="4.5"/><polygon points="34.9,18.8 28.37,18.77 33.77,12.35" fill="#fff"/></svg></span></button><button class="hb" onclick="openProfile()" title="Akun">👤</button></div>
 <div class="hm"><div class="ph">📱</div><div><h1>Neraca Toko HP</h1><small>Catat penjualan, stok, dan laporan keuangan toko HP Anda dalam satu aplikasi</small><span id="dt" class="pill"></span></div></div></header>
 <main id="m"></main>
 <nav id="n"></nav>
@@ -83,8 +84,10 @@ nav button:active{transform:none}
 <p id="au_err" class="bad" style="margin:8px 0 0;font-size:13px"></p>
 <div class="bt"><button style="flex:1" onclick="authEmail('in')">Masuk</button><button class="s" style="flex:1" onclick="authEmail('up')">Daftar</button></div>
 <button class="s" style="width:100%;margin-top:10px" onclick="authGoogle()">Masuk dengan Google</button>
+<button id="bi2" style="width:100%;margin-top:14px;display:none" onclick="installApp()">📲 Pasang aplikasi di HP</button>
 <p style="margin:12px 0 0"><a href="#" onclick="authReset();return false">Lupa kata sandi?</a></p></div></div>
 <script>
+const WI=`<svg viewBox="0 0 33 32" width="1.25em" height="1.25em" style="vertical-align:-.28em" aria-hidden="true"><path d="M23 7a3 3 0 0 1 3 3M23 4a6 6 0 0 1 6 6M23 1a9 9 0 0 1 9 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="4" y="7" width="14" height="9" rx="1.6" transform="rotate(-14 11 11)" fill="currentColor" stroke="var(--card)" stroke-width="1.3"/><rect x="1.5" y="13" width="22" height="16" rx="3.5" fill="currentColor"/><rect x="16.5" y="18" width="9" height="6.5" rx="3.2" fill="currentColor" stroke="var(--card)" stroke-width="1.3"/><circle cx="21.7" cy="21.2" r="1.3" fill="var(--card)"/></svg>`;
 const CATS=['HP','Aksesoris','Servis','Pulsa/Voucher','Lainnya'],PAYS=['Tunai','Transfer','QRIS','Kredit/Hutang'],ECATS=['Beli stok barang','Sewa','Listrik/Internet','Gaji','Iklan','Operasional','Lainnya'],UNITS=['pcs','unit','paket','box','lusin','buah','lembar','meter'];
 const TABS=[['home','🏠','Beranda','#3b82f6','#1d4ed8'],['jual','🧾','Jual','#22c55e','#15803d'],['stok','📦','Stok','#a855f7','#7e22ce'],['biaya','💸','Biaya','#f97316','#c2410c'],['lap','📊','Laporan','#ec4899','#be185d'],['data','💾','Data','#14b8a6','#0f766e']];
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),td=()=>iso(new Date());
@@ -107,7 +110,7 @@ function render(){
 function ask(m,f){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="md"><p>${m}</p><div class="bt"><button class="s" id="no">Batal</button><button class="dd" id="yes">Ya, hapus</button></div></div>`;document.body.appendChild(o);o.querySelector('#no').onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()};o.querySelector('#yes').onclick=()=>{o.remove();f()}}
 function alert2(m){const e=document.createElement('div');e.textContent=m;e.style.cssText='position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 12px);background:#c0392b;color:#fff;padding:12px;border-radius:12px;z-index:30;box-shadow:0 6px 18px rgba(0,0,0,.4)';document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 const allS=()=>[...db.sales,...db.svc.map(x=>({...x,cat:'Layanan: '+x.type}))],isV=s=>s.k==='svc',lbl=s=>isV(s)?`${s.type} ${s.prov||''}${s.tgt?' → '+s.tgt:''}`.trim():s.name;
-function saleRow(s,x){const z=isV(s),a=z?'V':'S';return `<div class="row"><div><p><b>${z?'👛 ':''}${esc(lbl(s))}</b> ${due(s)>0?'<span class="tag u">Piutang '+rp(due(s))+'</span>':''}</p>
+function saleRow(s,x){const z=isV(s),a=z?'V':'S';return `<div class="row"><div><p><b>${z?WI+' ':''}${esc(lbl(s))}</b> ${due(s)>0?'<span class="tag u">Piutang '+rp(due(s))+'</span>':''}</p>
 <p class="mu">${z?'Nominal '+rp(s.nom):s.qty+' '+(s.unit||'pcs')+' × '+rp(s.price)} · ${s.pay}${s.cust?' · '+esc(s.cust):''}${s.note?' · '+esc(s.note):''}</p>
 ${x?`<div class="bt"><button class="s" onclick="edit${a}(${s.id})">✏️ Ubah</button>${due(s)>0?`<button class="s g2" onclick="pay${a}(${s.id})">✅ Lunasi</button>`:''}<button class="s" onclick="nota('${a}',${s.id})">🖨️ Nota</button><button class="s d" onclick="del${a}(${s.id})">🗑️ Hapus</button></div>`:''}</div>
 <div style="text-align:right"><b>${rp(tot(s))}</b><p class="mu ${prof(s)>=0?'ok':'bad'}">Laba ${rp(prof(s))}</p></div></div>`}
@@ -218,9 +221,9 @@ function cp(){const t=document.getElementById('bk');t.select();try{navigator.cli
 function rs(){try{const o=JSON.parse(v('bk'));if(!Array.isArray(o.sales)||!Array.isArray(o.exp))throw 0;o.stock=o.stock||[];o.svc=o.svc||[];o.shop=o.shop||db.shop;db=o;save();alert2('Data dipulihkan.');render()}catch(e){alert2('Teks cadangan tidak valid.')}}
 function rz(){ask('Hapus SEMUA data penjualan, stok, dan biaya? Tindakan ini tidak bisa dibatalkan.',()=>{db={sales:[],exp:[],stock:[],svc:[],shop:db.shop};save();render()})}
 const SVC=['Pulsa','Paket data','Dompet digital','Token listrik','Tagihan listrik','WiFi/Internet','BPJS','PDAM','Lainnya'],PROV=['DANA','OVO','GoPay','ShopeePay','LinkAja','Telkomsel','Indosat','XL','Axis','Tri','Smartfren','PLN','Indihome','Biznet','BPJS Kesehatan','BPJS Ketenagakerjaan','PDAM'];
-const segC=()=>`<div class="seg"><button class="${jt==='brg'?'on':''}" onclick="jt='brg';render()">📦 Barang</button><button class="${jt==='svc'?'on':''}" onclick="jt='svc';render()">👛 Layanan Saldo</button></div>`;
+const segC=()=>`<div class="seg"><button class="${jt==='brg'?'on':''}" onclick="jt='brg';render()">📦 Barang</button><button class="${jt==='svc'?'on':''}" onclick="jt='svc';render()">${WI} Layanan Saldo</button></div>`;
 function formSvc(){const s=db.svc.find(x=>x.id===evId)||{date:fd,type:SVC[0],pay:'Tunai'};
- return `<div class="card"><h3>${evId?'✏️ Ubah':'👛 Catat'} layanan saldo / tagihan</h3><div class="g">
+ return `<div class="card"><h3>${evId?'✏️ Ubah':WI+' Catat'} layanan saldo / tagihan</h3><div class="g">
 <label>Tanggal<input id="v_date" type="date" value="${s.date}"></label><label>Jenis layanan<select id="v_type">${opt(SVC,s.type)}</select></label>
 <label class="w">Provider / aplikasi<input id="v_prov" list="pv" value="${esc(s.prov)}" placeholder="DANA, OVO, Telkomsel, PLN…"><datalist id="pv">${PROV.map(p=>`<option>${p}</option>`).join('')}</datalist></label>
 <label class="w">No. tujuan / ID pelanggan<input id="v_tgt" inputmode="numeric" value="${esc(s.tgt)}"></label>
@@ -273,8 +276,8 @@ function accDel(){const I=fbInfo(),pw=I.pw?v('pf_dp'):'';if(I.pw&&!pw)return ale
  ask('Hapus akun dan SEMUA data secara permanen? Tindakan ini tidak bisa dibatalkan.',async()=>{const lk=LK;clearTimeout(pt);const was=cdb;cdb=null;const r=await fbDeleteAccount(pw);if(r.err){cdb=was;return alert2(r.err)}try{localStorage.removeItem(lk)}catch(e){}closeOv();alert2('Akun dihapus.')})}
 async function refreshApp(){document.getElementById('br').classList.add('spin');try{if(pt){clearTimeout(pt);pt=null;if(cdb)await push()}}catch(e){}try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}
 let dp=null;const isSA=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});addEventListener('appinstalled',()=>{document.getElementById('bi').style.display='none'});
-if(!isSA())document.getElementById('bi').style.display='';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});addEventListener('appinstalled',()=>{['bi','bi2'].forEach(i=>document.getElementById(i).style.display='none')});
+if(!isSA())['bi','bi2'].forEach(i=>document.getElementById(i).style.display='');
 async function installApp(){if(dp){dp.prompt();try{await dp.userChoice}catch(e){}dp=null;return}
  const o=document.createElement('div');o.className='ov';o.onclick=e=>{if(e.target===o)o.remove()};
  o.innerHTML=`<div class="md" style="max-width:380px"><h3>📲 Pasang aplikasi</h3><p><b>iPhone / iPad (Safari):</b> ketuk tombol Bagikan (kotak dengan panah ke atas), lalu pilih <b>Tambah ke Layar Utama</b>.</p><p><b>Android (Chrome):</b> ketuk menu ⋮, lalu pilih <b>Pasang aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</p><p><b>Komputer (Chrome/Edge):</b> klik ikon pasang di ujung kolom alamat.</p><div class="bt"><button class="s" id="ix">Tutup</button></div></div>`;
