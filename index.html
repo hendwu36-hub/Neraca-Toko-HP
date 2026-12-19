@@ -116,7 +116,7 @@ function render(){fixCat();
 function ask(m,f){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="md"><p>${m}</p><div class="bt"><button class="s" id="no">Batal</button><button class="dd" id="yes">Ya, hapus</button></div></div>`;document.body.appendChild(o);o.querySelector('#no').onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()};o.querySelector('#yes').onclick=()=>{o.remove();f()}}
 function alert2(m,ok){const e=document.createElement('div');e.textContent=m;e.style.cssText='position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 12px);background:'+(ok?'#16794a':'#c0392b')+';color:#fff;padding:12px;border-radius:12px;z-index:30;box-shadow:0 6px 18px rgba(0,0,0,.4)';document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 const allS=()=>[...db.sales,...db.svc.map(x=>({...x,cat:'Layanan: '+x.type}))],isV=s=>s.k==='svc',lbl=s=>isV(s)?`${s.type} ${s.prov||''}${s.tgt?' → '+s.tgt:''}`.trim():s.name;
-function saleRow(s,x){const z=isV(s),a=z?'V':'S';return `<div class="row"><div><p><b>${z?WI+' ':''}${esc(lbl(s))}</b>${!z&&s.cat?' <span class="tag">📂 '+esc(s.cat)+'</span>':''} ${due(s)>0?'<span class="tag u">Piutang '+rp(due(s))+'</span>':''}</p>
+function saleRow(s,x){const z=isV(s),a=z?'V':'S';return `<div class="row"><div><p><b>${z?WI+' ':''}${esc(lbl(s))}</b>${!z&&s.cat?' <span class="tag">📂 '+esc(s.cat)+'</span>':''}${z?' <span class="tag">'+(s.acc?'💰 '+esc(s.acc):'⚠️ tanpa sumber saldo')+'</span>':''} ${due(s)>0?'<span class="tag u">Piutang '+rp(due(s))+'</span>':''}</p>
 <p class="mu">${z?'Nominal '+rp(s.nom):s.qty+' '+(s.unit||'pcs')+' × '+rp(s.price)} · ${s.pay}${s.cust?' · '+esc(s.cust):''}${s.note?' · '+esc(s.note):''}</p>
 ${x?`<div class="bt"><button class="s" onclick="edit${a}(${s.id})">✏️ Ubah</button>${due(s)>0?`<button class="s g2" onclick="pay${a}(${s.id})">✅ Lunasi</button>`:''}<button class="s" onclick="nota('${a}',${s.id})">🖨️ Nota</button><button class="s d" onclick="del${a}(${s.id})">🗑️ Hapus</button></div>`:''}</div>
 <div style="text-align:right"><b>${rp(tot(s))}</b><p class="mu ${locked()?'':prof(s)>=0?'ok':'bad'}">Laba ${rpm(prof(s))}</p></div></div>`}
@@ -126,7 +126,7 @@ function home(){
  const mx=Math.max(1,...days.map(d=>d[1])),pu=sum(allS(),due);
  return `<div class="k"><div style="--c:#3b82f6"><span>💰 Omzet hari ini</span><b>${rp(sum(t,tot))}</b></div><div style="--c:#22c55e"><span>📈 Laba kotor hari ini</span><b class="ok">${rpm(sum(t,prof))}</b></div>
 <div style="--c:#f97316"><span>💸 Biaya hari ini</span><b>${rp(sum(e,x=>x.amt))}</b></div><div style="--c:#ef4444"><span>🧾 Piutang belum lunas</span><b class="${pu?'bad':''}">${rp(pu)}</b></div>
-<div style="--c:#a855f7"><span>📦 Nilai stok (modal)</span><b>${rpm(sum(db.stock,x=>x.qty*x.cost))}</b></div><div style="--c:#eab308"><span>⚠️ Stok menipis (≤2)</span><b>${db.stock.filter(x=>x.qty<=2).length} barang</b></div></div>
+<div style="--c:#a855f7"><span>📦 Nilai stok (barang + saldo)</span><b>${rpm(sum(db.stock,x=>x.qty*x.cost)+sum(ACCS,bal))}</b><span>termasuk saldo ${rp(sum(ACCS,bal))}</span></div><div style="--c:#eab308"><span>⚠️ Stok menipis (≤2)</span><b>${db.stock.filter(x=>x.qty<=2).length} barang</b></div></div>
 <div class="card"><h3>Omzet 7 hari terakhir</h3><div class="bars">${days.map(d=>`<div><i style="height:${Math.round(d[1]/mx*80)}px"></i>${d[0].slice(8)}</div>`).join('')}</div></div>
 <div class="card"><h3>Transaksi hari ini (${t.length})</h3>${t.map(s=>saleRow(s,0)).join('')||'<p class="mu">Belum ada transaksi. Buka tab Jual untuk mencatat.</p>'}</div>`}
 const lst=()=>jt==='svc'?db.svc:db.sales,dts=()=>[...new Set([...lst().map(s=>s.date),td(),fd])].sort();
@@ -151,7 +151,7 @@ function jual(){
 <label>Jumlah<input id="f_qty" type="number" min="1" value="${s.qty}"></label><label>Satuan<select id="f_unit">${opt(UNITS,s.unit||'pcs')}</select></label>
 <label>Harga jual / satuan<input id="f_price" type="number" inputmode="numeric" value="${s.price==null?'':s.price}"></label>
 ${costIn('f_cost',s.cost,'Modal / satuan')}
-<label>Pembeli<input id="f_cust" value="${esc(s.cust)}"></label><label>Metode bayar<select id="f_pay">${opt(PAYS,s.pay)}</select></label>
+<label>Pembeli/Pelanggan<input id="f_cust" value="${esc(s.cust)}"></label><label>Metode bayar<select id="f_pay">${opt(PAYS,s.pay)}</select></label>
 <label class="w">Dibayar (kosong = lunas)<input id="f_paid" type="number" inputmode="numeric" value="${s.paid!=null&&due(s)>0?s.paid:''}"></label></div>
 <div class="bt" style="margin-top:12px"><button onclick="saveS()">${editId?'Simpan perubahan':'💾 Simpan transaksi'}</button>${editId?'<button class="s" onclick="editId=null;render()">Batal</button>':''}</div></div>`)+`
 <div class="card" style="display:flex;gap:10px;align-items:center"><b>📖 Lompat ke tanggal</b><input id="dj" type="date" value="${fd}" onchange="fd=this.value||td();render()"></div>
@@ -177,7 +177,7 @@ function saveS(){
 function editS(id){editId=id;render();scrollTo(0,0)}
 function payS(id){const s=db.sales.find(x=>x.id===id);s.paid=tot(s);save();render()}
 function delS(id){const s=db.sales.find(x=>x.id===id);ask(`Hapus transaksi “${esc(s.name)}” senilai ${rp(tot(s))}?${s.sid?' Stok barang akan dikembalikan.':''}`,()=>{if(s.sid){stk(s.sid,s.qty);relU(s.sid,s.id)}db.sales=db.sales.filter(x=>x.id!==id);save();render()})}
-function stok(){
+function stokBrg(){
  const t=db.stock.find(x=>x.id===editT)||{unit:'unit'};
  return `<div class="card"><h3>${editT?'✏️ Ubah':'📦 Tambah'} stok barang</h3><div class="g">
 <label class="w">Nama barang<input id="t_name" value="${esc(t.name)}" placeholder="mis. Casing Samsung A15"></label>
@@ -233,22 +233,23 @@ const wipeAsk=()=>ask('Hapus SEMUA data penjualan, stok, dan biaya? Tindakan ini
 function rz(){if(hasPin())return pinDlg('wipe');wipeAsk()}
 const SVC=['Pulsa','Paket data','Dompet digital','Token listrik','Tagihan listrik','WiFi/Internet','BPJS','PDAM','Lainnya'],PROV=['DANA','OVO','GoPay','ShopeePay','LinkAja','Telkomsel','Indosat','XL','Axis','Tri','Smartfren','PLN','Indihome','Biznet','BPJS Kesehatan','BPJS Ketenagakerjaan','PDAM'];
 const segC=()=>`<div class="seg"><button class="${jt==='brg'?'on':''}" onclick="jt='brg';render()">📦 Barang</button><button class="${jt==='svc'?'on':''}" onclick="jt='svc';render()">${WI} Layanan Saldo</button></div>`;
-function formSvc(){const s=db.svc.find(x=>x.id===evId)||{date:fd,type:SVC[0],pay:'Tunai'};
+function formSvc(){const s=db.svc.find(x=>x.id===evId)||{date:fd,type:SVC[0],pay:'Tunai',acc:lastAcc()};
  return `<div class="card"><h3>${evId?'✏️ Ubah':WI+' Catat'} layanan saldo / tagihan</h3><div class="g">
 <label>Tanggal<input id="v_date" type="date" value="${s.date}"></label><label>Jenis layanan<select id="v_type">${opt(SVC,s.type)}</select></label>
 <label class="w">Provider / aplikasi<input id="v_prov" list="pv" value="${esc(s.prov)}" placeholder="DANA, OVO, Telkomsel, PLN…"><datalist id="pv">${PROV.map(p=>`<option>${p}</option>`).join('')}</datalist></label>
 <label class="w">No. tujuan / ID pelanggan<input id="v_tgt" inputmode="numeric" value="${esc(s.tgt)}"></label>
 <label>Nominal (saldo / tagihan)<input id="v_nom" type="number" inputmode="numeric" value="${s.nom==null?'':s.nom}"></label><label>Harga jual (dibayar pelanggan)<input id="v_price" type="number" inputmode="numeric" value="${s.price==null?'':s.price}"></label>
-${costIn('v_cost',s.cost,'Modal (harga beli / saldo terpakai)')}<label>Pembeli<input id="v_cust" value="${esc(s.cust)}"></label>
-<label>Metode bayar<select id="v_pay">${opt(PAYS,s.pay)}</select></label><label>Dibayar (kosong = lunas)<input id="v_paid" type="number" inputmode="numeric" value="${s.paid!=null&&due(s)>0?s.paid:''}"></label></div>
+${costIn('v_cost',s.cost,'Modal (harga beli / saldo terpakai)')}<label>Pembeli/Pelanggan<input id="v_cust" value="${esc(s.cust)}"></label>
+<label>Metode bayar<select id="v_pay">${opt(PAYS,s.pay)}</select></label><label>Dibayar (kosong = lunas)<input id="v_paid" type="number" inputmode="numeric" value="${s.paid!=null&&due(s)>0?s.paid:''}"></label>
+<label class="w">Ambil dari stok saldo (opsional, mengurangi sebesar modal)<select id="v_acc"><option value="">— Tidak mengurangi stok saldo —</option>${ACCS.map(a=>`<option${a===s.acc?' selected':''}>${a}</option>`).join('')}</select></label></div>
 <div class="bt" style="margin-top:12px"><button onclick="saveV()">${evId?'Simpan perubahan':'💾 Simpan transaksi'}</button>${evId?'<button class="s" onclick="evId=null;render()">Batal</button>':''}</div></div>`}
 function saveV(){const nom=+v('v_nom')||0,price=+v('v_price');if(!price)return alert2('Isi harga jual (yang dibayar pelanggan).');
  const paid=v('v_paid')===''?price:Math.min(+v('v_paid'),price);
- const o={id:evId||Date.now(),k:'svc',date:v('v_date')||td(),type:v('v_type'),prov:v('v_prov').trim(),tgt:v('v_tgt').trim(),nom,qty:1,unit:'',price,cost:costVal('v_cost',(db.svc.find(x=>x.id===evId)||{}).cost),cust:v('v_cust').trim(),pay:v('v_pay'),paid,note:''};
- if(evId)db.svc=db.svc.map(x=>x.id===evId?o:x);else db.svc.push(o);fd=o.date;evId=null;save();render()}
+ const o={id:evId||Date.now(),k:'svc',date:v('v_date')||td(),type:v('v_type'),prov:v('v_prov').trim(),tgt:v('v_tgt').trim(),nom,qty:1,unit:'',price,cost:costVal('v_cost',(db.svc.find(x=>x.id===evId)||{}).cost),cust:v('v_cust').trim(),pay:v('v_pay'),paid,note:'',acc:v('v_acc')};
+ if(evId)db.svc=db.svc.map(x=>x.id===evId?o:x);else db.svc.push(o);ledSale(o);fd=o.date;evId=null;save();render()}
 function editV(id){evId=id;render();scrollTo(0,0)}
 function payV(id){const s=db.svc.find(x=>x.id===id);s.paid=s.price;save();render()}
-function delV(id){const s=db.svc.find(x=>x.id===id);ask(`Hapus transaksi “${esc(lbl(s))}” senilai ${rp(s.price)}?`,()=>{db.svc=db.svc.filter(x=>x.id!==id);save();render()})}
+function delV(id){const s=db.svc.find(x=>x.id===id);ask(`Hapus transaksi “${esc(lbl(s))}” senilai ${rp(s.price)}?`,()=>{db.svc=db.svc.filter(x=>x.id!==id);db.sled=sl().filter(x=>x.ref!==id);save();render()})}
 function saveShop(){db.shop={...db.shop,name:v('sh_n').trim()||'Toko HP',addr:v('sh_a').trim()};save();alert2('Profil toko disimpan.')}
 function nota(k,id){const s=(k==='V'?db.svc:db.sales).find(x=>x.id===id),sh=db.shop,w=32,hr='-'.repeat(w);
  const ln=(a,b)=>a+' '.repeat(Math.max(1,w-a.length-b.length))+b,ct=t=>' '.repeat(Math.max(0,(w-t.length)>>1))+t;
@@ -260,11 +261,11 @@ function nota(k,id){const s=(k==='V'?db.svc:db.sales).find(x=>x.id===id),sh=db.s
 let cdb=null,uid=null,SS='loc',pt=null,lastJ={};
 function st0(){const e=document.getElementById('cl');if(e)e.textContent={loc:'💾 Belum masuk',cloud:'☁️ Tersimpan di akun',busy:'⏳ Menyinkronkan…',err:'⚠️ Gagal sinkron'}[SS]}
 const col=()=>window.fbCol();
-function chunks(){const c={stock:{items:db.stock}};['sales','exp','svc'].forEach(a=>db[a].forEach(x=>{const k='m_'+x.date.slice(0,7);(c[k]=c[k]||{sales:[],exp:[],svc:[]})[a].push(x)}));return c}
+function chunks(){const c={stock:{items:db.stock}};['sales','exp','svc','sled'].forEach(a=>(db[a]||[]).forEach(x=>{const k='m_'+x.date.slice(0,7);(c[k]=c[k]||{sales:[],exp:[],svc:[],sled:[]})[a].push(x)}));return c}
 async function push(){SS='busy';st0();try{const c=chunks();for(const k in c){const j=JSON.stringify(c[k]);if(lastJ[k]!==j){await col().doc(k).set(JSON.parse(j));lastJ[k]=j}}for(const k in lastJ)if(!c[k]){await col().doc(k).delete();delete lastJ[k]}await col().doc('meta').set({u:db.u||0,shop:db.shop});SS='cloud'}catch(e){SS='err'}st0()}
 async function pull(){const m=await col().doc('meta').get(),ru=m.exists?(m.data().u||0):0;
- if(m.exists&&ru>(db.u||0)){const q=await col().get(),n={sales:[],exp:[],svc:[],stock:[],shop:m.data().shop||db.shop,u:ru};lastJ={};
-  q.docs.forEach(d=>{if(d.id==='meta')return;const x=d.data();lastJ[d.id]=JSON.stringify(x);if(d.id==='stock')n.stock=x.items||[];else if(d.id.startsWith('m_'))['sales','exp','svc'].forEach(a=>n[a].push(...(x[a]||[])))});
+ if(m.exists&&ru>(db.u||0)){const q=await col().get(),n={sales:[],exp:[],svc:[],sled:[],stock:[],shop:m.data().shop||db.shop,u:ru};lastJ={};
+  q.docs.forEach(d=>{if(d.id==='meta')return;const x=d.data();lastJ[d.id]=JSON.stringify(x);if(d.id==='stock')n.stock=x.items||[];else if(d.id.startsWith('m_'))['sales','exp','svc','sled'].forEach(a=>n[a].push(...(x[a]||[])))});
   db=n;try{localStorage.setItem(LK,JSON.stringify(db))}catch(e){}SS='cloud';st0();render()}else await push()}
 async function syncNow(){if(!cdb)return alert2('Belum masuk akun.');SS='busy';st0();try{await pull();alert2('Sinkronisasi selesai.')}catch(e){SS='err'}st0();render()}
 const EMPTY=()=>({sales:[],exp:[],stock:[],svc:[],shop:{name:'Toko HP',addr:''}});
@@ -335,6 +336,31 @@ function pinForgot(){const I=window.fbInfo&&fbInfo(),o=document.getElementById('
 async function pinResetGo(){const I=window.fbInfo&&fbInfo();if(window.fbReauth){const pw=I&&I.pw?val2('pn_rp'):'';if(I&&I.pw&&!pw)return alert2('Isi kata sandi akun.');const r=await fbReauth(pw);if(r.err)return alert2(r.err)}
  delete db.shop.pin;unl=false;save();closePin();render();alert2('PIN direset. Pasang PIN baru di tab Data.',true)}
 function pinCard(){const h=hasPin();return `<div class="card"><h3>🔒 PIN modal &amp; laba</h3><p class="mu">${h?'PIN aktif. Modal dan laba disembunyikan sampai PIN dimasukkan; omzet dan harga jual tetap terlihat.':'Pasang PIN agar modal dan laba hanya bisa dilihat pemilik. Omzet dan harga jual tetap terlihat oleh karyawan.'}</p><div class="bt">${h?`<button onclick="lockBtn()">${locked()?'🔓 Buka dengan PIN':'🔒 Kunci sekarang'}</button><button class="s" onclick="pinDlg('set')">Ubah PIN</button><button class="s d" onclick="pinDlg('remove')">Hapus PIN</button>`:`<button onclick="pinDlg('set')">🔒 Pasang PIN</button>`}</div></div>`}
+
+const ACCS=['Pulsa CNK','Pulsa online X','Simple IM3','RITA Tri','Digipos Tsel','siDIVA XL/Axis'],LT={tambah:'➕ Tambah saldo',voucher:'💉 Inject voucher',perdana:'💉 Inject kartu perdana',jual:'🧾 Penjualan layanan'};
+let stT='brg',editL=null,lf='';
+const sl=()=>db.sled||(db.sled=[]);
+const bal=a=>sl().filter(x=>x.acc===a).reduce((p,x)=>p+(x.type==='tambah'?x.amt:-x.amt),0);
+const segS=()=>`<div class="seg"><button class="${stT==='brg'?'on':''}" onclick="stT='brg';render()">📦 Stok Barang</button><button class="${stT==='sal'?'on':''}" onclick="stT='sal';render()">${WI} Stok Saldo</button></div>`;
+const lastAcc=()=>{const x=db.svc.filter(y=>y.acc).sort((a,b)=>b.id-a.id)[0];return x?x.acc:''};
+function ledSale(o){db.sled=sl().filter(x=>x.ref!==o.id);if(o.acc&&o.cost>0)db.sled.push({id:'S'+o.id,date:o.date,acc:o.acc,type:'jual',amt:o.cost,note:lbl(o),ref:o.id})}
+function stok(){return segS()+(stT==='sal'?stokSal():stokBrg())}
+function stokSal(){const e=sl().find(x=>x.id===editL)||{date:td(),acc:ACCS[0],type:'tambah'};
+ const L=sl().filter(x=>!lf||x.acc===lf).sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
+ return `<div class="k"><div style="--c:#eab308;grid-column:1/-1"><span>💰 Total stok saldo</span><b>${rp(sum(ACCS,bal))}</b></div>${ACCS.map(a=>`<div style="--c:#a855f7"><span>${a}</span><b class="${bal(a)<0?'bad':''}">${rp(bal(a))}</b></div>`).join('')}</div>
+<div class="card"><h3>${editL?'✏️ Ubah':'➕'} Mutasi saldo</h3><div class="g">
+<label class="w">Jenis<select id="l_type">${['tambah','voucher','perdana'].map(k=>`<option value="${k}"${k===e.type?' selected':''}>${LT[k]}</option>`).join('')}</select></label>
+<label>Tanggal<input id="l_date" type="date" value="${e.date}"></label><label>Sumber saldo<select id="l_acc">${opt(ACCS,e.acc)}</select></label>
+<label>Nominal (Rp)<input id="l_amt" type="number" inputmode="numeric" value="${e.amt==null?'':e.amt}"></label><label>Keterangan<input id="l_note" value="${esc(e.note)}" placeholder="mis. nama voucher / no. perdana"></label></div>
+<p class="mu">Inject voucher dan inject kartu perdana mengurangi stok saldo, tetapi tidak masuk penjualan maupun omzet.</p>
+<div class="bt"><button onclick="saveL()">${editL?'Simpan perubahan':'💾 Simpan'}</button>${editL?'<button class="s" onclick="editL=null;render()">Batal</button>':''}</div></div>
+<div class="card"><h3>Riwayat saldo</h3><label>Tampilkan<select onchange="lf=this.value;render()"><option value="">Semua sumber saldo</option>${ACCS.map(a=>`<option${a===lf?' selected':''}>${a}</option>`).join('')}</select></label>
+${L.map(x=>{const m=x.type==='jual',pl=x.type==='tambah';return `<div class="row"><div><p><b>${x.acc}</b> <span class="tag">${LT[x.type]}</span></p><p class="mu">${fmtD(x.date)}${x.note?' · '+esc(x.note):''}</p>${m?'':`<div class="bt"><button class="s" onclick="editL=${x.id};render();scrollTo(0,0)">✏️ Ubah</button><button class="s d" onclick="delL(${x.id})">🗑️ Hapus</button></div>`}</div><b class="${pl?'ok':'bad'}">${pl?'+':'−'}${m?rpm(x.amt):rp(x.amt)}</b></div>`}).join('')||'<p class="mu">Belum ada riwayat saldo.</p>'}</div>`}
+function saveL(){const amt=+val2('l_amt'),type=val2('l_type'),acc=val2('l_acc');if(!(amt>0))return alert2('Isi nominal.');
+ if(type!=='tambah'){const old=sl().find(x=>x.id===editL),av=bal(acc)-(old&&old.acc===acc?(old.type==='tambah'?old.amt:-old.amt):0);if(amt>av)return alert2('Saldo '+acc+' tidak cukup (sisa '+rp(av)+').')}
+ const o={id:editL||Date.now(),date:val2('l_date')||td(),acc,type,amt,note:val2('l_note').trim()};
+ if(editL)db.sled=sl().map(x=>x.id===editL?o:x);else sl().push(o);editL=null;save();render()}
+function delL(id){const x=sl().find(y=>y.id===id);ask(`Hapus catatan ${LT[x.type]} ${x.acc} senilai ${rp(x.amt)}?`,()=>{db.sled=sl().filter(y=>y.id!==id);save();render()})}
 render();
 </script><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
