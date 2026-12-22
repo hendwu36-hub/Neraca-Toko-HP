@@ -187,7 +187,7 @@ function stokBrg(){
 <label class="w" id="t_ib" style="display:${t.imei?'block':'none'}">Daftar IMEI yang tersedia (satu per baris)<textarea id="t_units">${esc((t.units||[]).filter(u=>!u.sale).map(u=>u.i).join('\n'))}</textarea></label>
 ${costIn('t_cost',t.cost,'Modal / satuan')}<label>Harga jual / satuan<input id="t_price" type="number" inputmode="numeric" value="${t.price==null?'':t.price}"></label></div>
 <div class="bt" style="margin-top:12px"><button onclick="saveT()">${editT?'Simpan perubahan':'💾 Simpan barang'}</button>${editT?'<button class="s" onclick="editT=null;render()">Batal</button>':''}</div></div>
-<div class="card"><h3>Daftar stok (${db.stock.length})</h3>${db.stock.map(x=>`<div class="row"><div><p><b>${esc(x.name)}</b>${x.color?' <span class="tag">🎨 '+esc(x.color)+'</span>':''} ${x.qty<=0?'<span class="tag u">Habis</span>':x.qty<=2?'<span class="tag u">Menipis</span>':''}</p><p class="mu">Modal ${rpm(x.cost)} · Jual ${rp(x.price)}</p>${x.imei?'<p class="mu">📟 IMEI tersedia: '+(x.units.filter(u=>!u.sale).map(u=>esc(u.i)).join(', ')||'-')+'</p>':''}<div class="bt"><button class="s" onclick="editT=${x.id};render();scrollTo(0,0)">✏️ Ubah</button><button class="s d" onclick="delT(${x.id})">🗑️ Hapus</button></div></div><b>${x.qty} ${x.unit}</b></div>`).join('')||'<p class="mu">Belum ada stok barang.</p>'}</div>`}
+${stokListHtml()}`}
 function saveT(){const name=v('t_name').trim();if(!name)return alert2('Isi nama barang.');
  const o={id:editT||Date.now(),name,color:v('t_color').trim(),qty:+v('t_qty')||0,unit:v('t_unit'),cost:costVal('t_cost',(db.stock.find(x=>x.id===editT)||{}).cost),price:+v('t_price')||0};const ck=document.getElementById('t_imei').checked,old=db.stock.find(x=>x.id===editT),sold=(old&&old.units||[]).filter(u=>u.sale),av=[...new Set(v('t_units').split('\n').map(x=>x.trim()).filter(Boolean))].filter(i=>!sold.some(u=>u.i===i)).map(i=>({i}));o.imei=ck;o.units=ck?[...sold,...av]:[];if(ck)o.qty=av.length;
  if(editT)db.stock=db.stock.map(x=>x.id===editT?o:x);else db.stock.push(o);editT=null;save();render()}
@@ -354,13 +354,39 @@ function stokSal(){const e=sl().find(x=>x.id===editL)||{date:td(),acc:ACCS[0],ty
 <label>Nominal (Rp)<input id="l_amt" type="number" inputmode="numeric" value="${e.amt==null?'':e.amt}"></label><label>Keterangan<input id="l_note" value="${esc(e.note)}" placeholder="mis. nama voucher / no. perdana"></label></div>
 <p class="mu">Inject voucher dan inject kartu perdana mengurangi stok saldo, tetapi tidak masuk penjualan maupun omzet.</p>
 <div class="bt"><button onclick="saveL()">${editL?'Simpan perubahan':'💾 Simpan'}</button>${editL?'<button class="s" onclick="editL=null;render()">Batal</button>':''}</div></div>
-<div class="card"><h3>Riwayat saldo</h3><label>Tampilkan<select onchange="lf=this.value;render()"><option value="">Semua sumber saldo</option>${ACCS.map(a=>`<option${a===lf?' selected':''}>${a}</option>`).join('')}</select></label>
-${L.map(x=>{const m=x.type==='jual',pl=x.type==='tambah';return `<div class="row"><div><p><b>${x.acc}</b> <span class="tag">${LT[x.type]}</span></p><p class="mu">${fmtD(x.date)}${x.note?' · '+esc(x.note):''}</p>${m?'':`<div class="bt"><button class="s" onclick="editL=${x.id};render();scrollTo(0,0)">✏️ Ubah</button><button class="s d" onclick="delL(${x.id})">🗑️ Hapus</button></div>`}</div><b class="${pl?'ok':'bad'}">${pl?'+':'−'}${m?rpm(x.amt):rp(x.amt)}</b></div>`}).join('')||'<p class="mu">Belum ada riwayat saldo.</p>'}</div>`}
+${ledHtml()}`}
 function saveL(){const amt=+val2('l_amt'),type=val2('l_type'),acc=val2('l_acc');if(!(amt>0))return alert2('Isi nominal.');
  if(type!=='tambah'){const old=sl().find(x=>x.id===editL),av=bal(acc)-(old&&old.acc===acc?(old.type==='tambah'?old.amt:-old.amt):0);if(amt>av)return alert2('Saldo '+acc+' tidak cukup (sisa '+rp(av)+').')}
  const o={id:editL||Date.now(),date:val2('l_date')||td(),acc,type,amt,note:val2('l_note').trim()};
- if(editL)db.sled=sl().map(x=>x.id===editL?o:x);else sl().push(o);editL=null;save();render()}
+ if(editL)db.sled=sl().map(x=>x.id===editL?o:x);else sl().push(o);ld=o.date;editL=null;save();render()}
 function delL(id){const x=sl().find(y=>y.id===id);ask(`Hapus catatan ${LT[x.type]} ${x.acc} senilai ${rp(x.amt)}?`,()=>{db.sled=sl().filter(y=>y.id!==id);save();render()})}
+
+const SPP=6;let sp=0,sq='',sf='all',oi=0,ld=td();
+const stF=()=>{const q=sq.trim().toLowerCase();return db.stock.filter(x=>(sf==='all'||(sf==='out'?x.qty<=0:x.qty>0&&x.qty<=2))&&(!q||(x.name+' '+(x.color||'')+' '+(x.imei?x.units.map(u=>u.i).join(' '):'')).toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name))};
+const stN=()=>Math.max(1,Math.ceil(stF().length/SPP));
+function stRow(x){const o=oi===x.id,av=x.imei?x.units.filter(u=>!u.sale).map(u=>esc(u.i)):[];
+ return `<div class="row"><div><p><b>${esc(x.name)}</b>${x.color?' <span class="tag">🎨 '+esc(x.color)+'</span>':''} ${x.qty<=0?'<span class="tag u">Habis</span>':x.qty<=2?'<span class="tag u">Menipis</span>':''}</p><p class="mu">Modal ${rpm(x.cost)} · Jual ${rp(x.price)}</p>${x.imei?`<p class="mu"><a href="#" onclick="oi=${o?0:x.id};refreshS();return false">📟 ${av.length} IMEI ${o?'▾':'▸'}</a></p>${o?'<p class="mu">'+(av.join(', ')||'-')+'</p>':''}`:''}</div><div style="text-align:right"><b>${x.qty} ${x.unit}</b><div class="bt" style="justify-content:flex-end"><button class="s" onclick="editT=${x.id};render();scrollTo(0,0)">✏️</button><button class="s d" onclick="delT(${x.id})">🗑️</button></div></div></div>`}
+function stPage(){const L=stF(),n=stN();if(sp>=n)sp=n-1;if(sp<0)sp=0;
+ return `<div class="pgh"><button class="s nb" onclick="stFlip(-1)" ${sp<1?'disabled':''}>‹</button><div style="text-align:center"><b class="big">Lembar ${sp+1} dari ${n}</b><div class="mu">${L.length} barang${L.length?' · nilai modal '+rpm(sum(L,x=>x.qty*x.cost)):''}</div></div><button class="s nb" onclick="stFlip(1)" ${sp>=n-1?'disabled':''}>›</button></div>`+(L.slice(sp*SPP,sp*SPP+SPP).map(stRow).join('')||'<p class="mu">Tidak ada barang.</p>')}
+const refreshS=()=>{const e=document.getElementById('pgs');if(e)e.innerHTML=stPage()};
+function turn(id,d,ok,fn){const el=document.getElementById(id);if(!el||!ok)return;el.className='pg';void el.offsetWidth;
+ if(d>0){el.classList.add('tO');setTimeout(()=>{el.innerHTML=fn();el.className='pg pop'},300)}else{el.innerHTML=fn();el.classList.add('tI');setTimeout(()=>el.className='pg',420)}}
+const stFlip=d=>turn('pgs',d,sp+d>=0&&sp+d<stN(),()=>{sp+=d;return stPage()});
+const stSw=dx=>{if(Math.abs(dx)>50)stFlip(dx<0?1:-1)};
+function stokListHtml(){return `<div class="card"><h3>Daftar stok (${db.stock.length})</h3><input value="${esc(sq)}" placeholder="🔍 Cari barang, warna, atau IMEI" oninput="sq=this.value;sp=0;refreshS()"><div class="seg" style="margin:10px 0 0">${[['all','Semua'],['low','Menipis'],['out','Habis']].map(f=>`<button class="${sf===f[0]?'on':''}" onclick="sf='${f[0]}';sp=0;render()">${f[1]}</button>`).join('')}</div></div>
+<div class="hint">👈 Geser lembaran untuk membuka daftar berikutnya 👉</div>
+<div class="bkw" ontouchstart="tx=event.touches[0].clientX" ontouchend="stSw(event.changedTouches[0].clientX-tx)"><div class="bk"><div class="pg" id="pgs">${stPage()}</div></div></div>`}
+const ldts=()=>[...new Set([...sl().filter(x=>!lf||x.acc===lf).map(x=>x.date),td(),ld])].sort();
+function ledRow(x){const m=x.type==='jual',pl=x.type==='tambah';return `<div class="row"><div><p><b>${x.acc}</b> <span class="tag">${LT[x.type]}</span></p><p class="mu">${x.note?esc(x.note):'—'}</p>${m?'':`<div class="bt"><button class="s" onclick="editL=${x.id};render();scrollTo(0,0)">✏️ Ubah</button><button class="s d" onclick="delL(${x.id})">🗑️ Hapus</button></div>`}</div><b class="${pl?'ok':'bad'}">${pl?'+':'−'}${m?rpm(x.amt):rp(x.amt)}</b></div>`}
+function ledPage(){const D=ldts(),i=D.indexOf(ld),L=sl().filter(x=>x.date===ld&&(!lf||x.acc===lf)).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+ const mk=L.some(x=>x.type==='jual'),inn=sum(L.filter(x=>x.type==='tambah'),x=>x.amt),out=sum(L.filter(x=>x.type!=='tambah'),x=>x.amt);
+ return `<div class="pgh"><button class="s nb" onclick="ledFlip(-1)" ${i<1?'disabled':''}>‹</button><div style="text-align:center"><b class="big">${fmtD(ld)}</b><div class="mu">${WI} Saldo${lf?' · '+lf:''} · Lembar ${i+1} dari ${D.length}${ld===td()?' · hari ini':''}</div></div><button class="s nb" onclick="ledFlip(1)" ${i>=D.length-1?'disabled':''}>›</button></div>
+<div class="sm"><span>${L.length} catatan</span><span class="ok">Masuk +${rp(inn)}</span><span class="bad">Keluar −${locked()&&mk?'Rp ••••':rp(out)}</span></div>`+(L.map(ledRow).join('')||'<p class="mu">Belum ada catatan saldo di lembar ini.</p>')}
+const ledFlip=d=>{const D=ldts(),n=D.indexOf(ld)+d;turn('pgl',d,n>=0&&n<D.length,()=>{ld=D[n];const j=document.getElementById('ldj');if(j)j.value=ld;return ledPage()})};
+const ledSw=dx=>{if(Math.abs(dx)>50)ledFlip(dx<0?1:-1)};
+function ledHtml(){return `<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>📖 Riwayat saldo</b><select style="width:auto;flex:1;min-width:130px" onchange="lf=this.value;render()"><option value="">Semua sumber</option>${ACCS.map(a=>`<option${a===lf?' selected':''}>${a}</option>`).join('')}</select><input id="ldj" type="date" value="${ld}" style="width:auto;flex:1;min-width:130px" onchange="ld=this.value||td();render()"></div>
+<div class="hint">👈 Geser lembaran ke kiri/kanan untuk membuka tanggal lain 👉</div>
+<div class="bkw" ontouchstart="tx=event.touches[0].clientX" ontouchend="ledSw(event.changedTouches[0].clientX-tx)"><div class="bk"><div class="pg" id="pgl">${ledPage()}</div></div></div>`}
 render();
 </script><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
