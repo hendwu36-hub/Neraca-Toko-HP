@@ -93,7 +93,7 @@ nav button:active{transform:none}
 <script>
 const gc=(p,t)=>{try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:p,title:t,event:true})}catch(e){}};
 const WI=`<svg viewBox="0 0 33 32" width="1.25em" height="1.25em" style="vertical-align:-.28em" aria-hidden="true"><path d="M23 7a3 3 0 0 1 3 3M23 4a6 6 0 0 1 6 6M23 1a9 9 0 0 1 9 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="4" y="7" width="14" height="9" rx="1.6" transform="rotate(-14 11 11)" fill="currentColor" stroke="var(--card)" stroke-width="1.3"/><rect x="1.5" y="13" width="22" height="16" rx="3.5" fill="currentColor"/><rect x="16.5" y="18" width="9" height="6.5" rx="3.2" fill="currentColor" stroke="var(--card)" stroke-width="1.3"/><circle cx="21.7" cy="21.2" r="1.3" fill="var(--card)"/></svg>`;
-const CATS=['HP','Aksesoris','Servis','Voucher/Paket Internet','Kartu Perdana/Simcard','Alat Listrik','Lainnya'],PAYS=['Tunai','Transfer','QRIS','Kredit/Hutang'],ECATS=['Beli stok barang','Sewa','Listrik/Internet','Gaji','Iklan','Operasional','Lainnya'],UNITS=['pcs','unit','paket','box','lusin','buah','lembar','meter'];
+const CATS=['HP','Aksesoris','Servis','Voucher/Paket Internet','Kartu Perdana/Simcard','Alat Listrik','Lainnya'],PAYS=['Tunai','Transfer','QRIS','Kredit/Hutang'],ECATS=['Capex/Belanja Modal','Sewa','Listrik','Internet','Gaji','Iklan','Operasional','Lainnya'],UNITS=['pcs','unit','paket','set','box','lusin','buah','lembar','meter'];
 const TABS=[['home','🏠','Beranda','#3b82f6','#1d4ed8'],['jual','🧾','Jual','#22c55e','#15803d'],['stok','📦','Stok','#a855f7','#7e22ce'],['biaya','💸','Biaya','#f97316','#c2410c'],['lap','📊','Laporan','#ec4899','#be185d'],['data','💾','Data','#14b8a6','#0f766e']];
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),td=()=>iso(new Date());
 const rp=n=>(n<0?'-':'')+'Rp'+Math.abs(Math.round(n||0)).toLocaleString('id-ID');
@@ -107,7 +107,7 @@ const save=()=>{db.u=Date.now();try{localStorage.setItem(LK,JSON.stringify(db))}
 const v=id=>document.getElementById(id).value;
 const stk=(id,d)=>{const t=db.stock.find(x=>x.id===id);if(t&&!t.imei)t.qty+=d};
 function go(t){tab=t;render();scrollTo(0,0)}
-const fixCat=()=>{db.sales.forEach(s=>{if(s.cat==='Pulsa/Voucher')s.cat='Voucher/Paket Internet'})};
+const fixCat=()=>{db.sales.forEach(s=>{if(s.cat==='Pulsa/Voucher')s.cat='Voucher/Paket Internet'});(db.exp||[]).forEach(x=>{if(x.cat==='Beli stok barang')x.cat='Capex/Belanja Modal'})};
 function render(){fixCat();
  document.getElementById('dt').textContent='📅 '+fmtD(td());st0();lkI();
  document.getElementById('n').innerHTML=TABS.map(t=>`<button class="${t[0]===tab?'a':''}" style="--c1:${t[3]};--c2:${t[4]}" onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join('');
@@ -117,7 +117,7 @@ function ask(m,f){const o=document.createElement('div');o.className='ov';o.inner
 function alert2(m,ok){const e=document.createElement('div');e.textContent=m;e.style.cssText='position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 12px);background:'+(ok?'#16794a':'#c0392b')+';color:#fff;padding:12px;border-radius:12px;z-index:30;box-shadow:0 6px 18px rgba(0,0,0,.4)';document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 const allS=()=>[...db.sales,...db.svc.map(x=>({...x,cat:'Layanan: '+x.type}))],isV=s=>s.k==='svc',lbl=s=>isV(s)?`${s.type} ${s.prov||''}${s.tgt?' → '+s.tgt:''}`.trim():s.name;
 function saleRow(s,x){const z=isV(s),a=z?'V':'S';return `<div class="row"><div><p><b>${z?WI+' ':''}${esc(lbl(s))}</b>${!z&&s.cat?' <span class="tag">📂 '+esc(s.cat)+'</span>':''}${z?' <span class="tag">'+(s.acc?'💰 '+esc(s.acc):'⚠️ tanpa sumber saldo')+'</span>':''} ${due(s)>0?'<span class="tag u">Piutang '+rp(due(s))+'</span>':''}</p>
-<p class="mu">${z?'Nominal '+rp(s.nom):s.qty+' '+(s.unit||'pcs')+' × '+rp(s.price)} · ${s.pay}${s.cust?' · '+esc(s.cust):''}${s.note?' · '+esc(s.note):''}</p>
+<p class="mu">${z?'Nominal '+nomH(s.nom):s.qty+' '+(s.unit||'pcs')+' × '+rp(s.price)} · ${s.pay}${s.cust?' · '+esc(s.cust):''}${s.note?' · '+esc(s.note):''}</p>
 ${x?`<div class="bt"><button class="s" onclick="edit${a}(${s.id})">✏️ Ubah</button>${due(s)>0?`<button class="s g2" onclick="pay${a}(${s.id})">✅ Lunasi</button>`:''}<button class="s" onclick="nota('${a}',${s.id})">🖨️ Nota</button><button class="s d" onclick="del${a}(${s.id})">🗑️ Hapus</button></div>`:''}</div>
 <div style="text-align:right"><b>${rp(tot(s))}</b><p class="mu ${locked()?'':prof(s)>=0?'ok':'bad'}">Laba ${rpm(prof(s))}</p></div></div>`}
 function home(){
@@ -196,7 +196,7 @@ function biaya(){
  const e=db.exp.find(x=>x.id===editE)||{date:td(),cat:ECATS[0]};
  const L=db.exp.filter(x=>x.date.slice(0,7)===rm).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
  return `<div class="card"><h3>${editE?'✏️ Ubah':'💸 Catat'} pengeluaran</h3><div class="g">
-<label>Tanggal<input id="e_date" type="date" value="${e.date}"></label><label>Kategori<select id="e_cat">${opt(ECATS,e.cat)}</select></label>
+<label>Tanggal<input id="e_date" type="date" value="${e.date}"></label><label>Kategori<select id="e_cat">${opt(ECATS.includes(e.cat)?ECATS:[...ECATS,e.cat],e.cat)}</select></label>
 <label class="w">Keterangan<input id="e_note" value="${esc(e.note)}"></label>
 <label class="w">Jumlah (Rp)<input id="e_amt" type="number" inputmode="numeric" value="${e.amt==null?'':e.amt}"></label></div>
 <div class="bt" style="margin-top:12px"><button onclick="saveE()">${editE?'Simpan perubahan':'💾 Simpan pengeluaran'}</button>${editE?'<button class="s" onclick="editE=null;render()">Batal</button>':''}</div></div>
@@ -231,19 +231,19 @@ function cp(){if(locked())return alert2('Buka PIN dulu.');const t=document.getEl
 function rs(){if(locked())return alert2('Buka PIN dulu.');try{const o=JSON.parse(v('bk'));if(!Array.isArray(o.sales)||!Array.isArray(o.exp))throw 0;o.stock=o.stock||[];o.svc=o.svc||[];o.shop=o.shop||db.shop;db=o;save();alert2('Data dipulihkan.');render()}catch(e){alert2('Teks cadangan tidak valid.')}}
 const wipeAsk=()=>ask('Hapus SEMUA data penjualan, stok, dan biaya? Tindakan ini tidak bisa dibatalkan.',()=>{db={sales:[],exp:[],stock:[],svc:[],shop:db.shop};save();render()});
 function rz(){if(hasPin())return pinDlg('wipe');wipeAsk()}
-const SVC=['Pulsa','Paket data','Dompet digital','Token listrik','Tagihan listrik','WiFi/Internet','BPJS','PDAM','Lainnya'],PROV=['DANA','OVO','GoPay','ShopeePay','LinkAja','Telkomsel','Indosat','XL','Axis','Tri','Smartfren','PLN','Indihome','Biznet','BPJS Kesehatan','BPJS Ketenagakerjaan','PDAM'];
+const SVC=['Pulsa','Paket data','Paket Telepon','Dompet digital','Token listrik','Tagihan listrik','WiFi/Internet','BPJS','PDAM','Lainnya'],PROV=['DANA','OVO','GoPay','ShopeePay','LinkAja','Telkomsel','Indosat','XL','Axis','Tri','Smartfren','PLN','Indihome','Biznet','BPJS Kesehatan','BPJS Ketenagakerjaan','PDAM'];
 const segC=()=>`<div class="seg"><button class="${jt==='brg'?'on':''}" onclick="jt='brg';render()">📦 Barang</button><button class="${jt==='svc'?'on':''}" onclick="jt='svc';render()">${WI} Layanan Saldo</button></div>`;
 function formSvc(){const s=db.svc.find(x=>x.id===evId)||{date:fd,type:SVC[0],pay:'Tunai',acc:lastAcc()};
  return `<div class="card"><h3>${evId?'✏️ Ubah':WI+' Catat'} layanan saldo / tagihan</h3><div class="g">
 <label>Tanggal<input id="v_date" type="date" value="${s.date}"></label><label>Jenis layanan<select id="v_type">${opt(SVC,s.type)}</select></label>
 <label class="w">Provider / aplikasi<input id="v_prov" list="pv" value="${esc(s.prov)}" placeholder="DANA, OVO, Telkomsel, PLN…"><datalist id="pv">${PROV.map(p=>`<option>${p}</option>`).join('')}</datalist></label>
 <label class="w">No. tujuan / ID pelanggan<input id="v_tgt" inputmode="numeric" value="${esc(s.tgt)}"></label>
-<label>Nominal (saldo / tagihan)<input id="v_nom" type="number" inputmode="numeric" value="${s.nom==null?'':s.nom}"></label><label>Harga jual (dibayar pelanggan)<input id="v_price" type="number" inputmode="numeric" value="${s.price==null?'':s.price}"></label>
+<label>Nominal (saldo/tagihan/kuota/GB)<input id="v_nom" placeholder="mis. 10000 atau 5 GB" value="${esc(s.nom)}"></label><label>Harga jual (dibayar pelanggan)<input id="v_price" type="number" inputmode="numeric" value="${s.price==null?'':s.price}"></label>
 ${costIn('v_cost',s.cost,'Modal (harga beli / saldo terpakai)')}<label>Pembeli/Pelanggan<input id="v_cust" value="${esc(s.cust)}"></label>
 <label>Metode bayar<select id="v_pay">${opt(PAYS,s.pay)}</select></label><label>Dibayar (kosong = lunas)<input id="v_paid" type="number" inputmode="numeric" value="${s.paid!=null&&due(s)>0?s.paid:''}"></label>
 <label class="w">Ambil dari stok saldo (opsional, mengurangi sebesar modal)<select id="v_acc"><option value="">— Tidak mengurangi stok saldo —</option>${ACCS.map(a=>`<option${a===s.acc?' selected':''}>${a}</option>`).join('')}</select></label></div>
 <div class="bt" style="margin-top:12px"><button onclick="saveV()">${evId?'Simpan perubahan':'💾 Simpan transaksi'}</button>${evId?'<button class="s" onclick="evId=null;render()">Batal</button>':''}</div></div>`}
-function saveV(){const nom=+v('v_nom')||0,price=+v('v_price');if(!price)return alert2('Isi harga jual (yang dibayar pelanggan).');
+function saveV(){const nom=v('v_nom').trim(),price=+v('v_price');if(!price)return alert2('Isi harga jual (yang dibayar pelanggan).');
  const paid=v('v_paid')===''?price:Math.min(+v('v_paid'),price);
  const o={id:evId||Date.now(),k:'svc',date:v('v_date')||td(),type:v('v_type'),prov:v('v_prov').trim(),tgt:v('v_tgt').trim(),nom,qty:1,unit:'',price,cost:costVal('v_cost',(db.svc.find(x=>x.id===evId)||{}).cost),cust:v('v_cust').trim(),pay:v('v_pay'),paid,note:'',acc:v('v_acc')};
  if(evId)db.svc=db.svc.map(x=>x.id===evId?o:x);else db.svc.push(o);ledSale(o);fd=o.date;evId=null;save();render()}
@@ -254,10 +254,10 @@ function saveShop(){db.shop={...db.shop,name:v('sh_n').trim()||'Toko HP',addr:v(
 function nota(k,id){const s=(k==='V'?db.svc:db.sales).find(x=>x.id===id),sh=db.shop,w=32,hr='-'.repeat(w);
  const ln=(a,b)=>a+' '.repeat(Math.max(1,w-a.length-b.length))+b,ct=t=>' '.repeat(Math.max(0,(w-t.length)>>1))+t;
  const L=[ct(sh.name),...(sh.addr?[ct(sh.addr)]:[]),hr,ln('Tanggal',s.date.split('-').reverse().join('/')),ln('No','#'+String(s.id).slice(-6)),...(s.cust?[ln('Pembeli',s.cust.slice(0,20))]:[]),hr];
- if(isV(s)){L.push(s.type+(s.prov?' '+s.prov:''));if(s.tgt)L.push('Tujuan: '+s.tgt);if(s.nom)L.push(ln('Nominal',rp(s.nom)))}else{L.push(s.name.slice(0,w));if(s.note)L.push('IMEI/Cat: '+s.note);L.push(ln(s.qty+' '+(s.unit||'pcs')+' x '+rp(s.price),rp(tot(s))))}
+ if(isV(s)){L.push(s.type+(s.prov?' '+s.prov:''));if(s.tgt)L.push('Tujuan: '+s.tgt);if(s.nom)L.push(ln('Nominal',nomT(s.nom)))}else{L.push(s.name.slice(0,w));if(s.note)L.push('IMEI/Cat: '+s.note);L.push(ln(s.qty+' '+(s.unit||'pcs')+' x '+rp(s.price),rp(tot(s))))}
  L.push(hr,ln('TOTAL',rp(tot(s))),ln('Bayar ('+s.pay+')',rp(s.paid)));if(due(s)>0)L.push(ln('SISA / PIUTANG',rp(due(s))));L.push(hr,ct('Terima kasih'));
- const o=document.createElement('div');o.className='ov';o.id='rcw';o.innerHTML=`<div class="md"><pre id="rc">${esc(L.join('\n'))}</pre><div class="bt"><button class="s" id="x1">Tutup</button><button class="s" id="x2">📋 Salin teks</button><button id="x3">🖨️ Cetak</button></div></div>`;
- document.body.appendChild(o);o.querySelector('#x1').onclick=()=>o.remove();o.querySelector('#x2').onclick=()=>{try{navigator.clipboard.writeText(L.join('\n'))}catch(e){}alert2('Teks nota disalin.')};o.querySelector('#x3').onclick=()=>{try{window.print()}catch(e){alert2('Cetak tidak tersedia; gunakan Salin teks.')}}}
+ const o=document.createElement('div');o.className='ov';o.id='rcw';o.innerHTML=`<div class="md"><pre id="rc">${esc(L.join('\n'))}</pre><div class="bt"><button class="s" id="x1">Tutup</button><button class="s" id="x2">📋 Salin teks</button><button id="x3">🖨️ Cetak</button></div><div class="bt"><button class="s" id="x4">🖨️ Printer termal (RawBT)</button></div><p class="mu" style="margin:10px 0 0">Printer Bluetooth seperti RPP02N: pasang aplikasi <b>RawBT</b> (Android), pasangkan printer di pengaturan Bluetooth HP (PIN 0000), lalu pilih printer itu di RawBT.</p></div>`;
+ document.body.appendChild(o);o.querySelector('#x1').onclick=()=>o.remove();o.querySelector('#x2').onclick=()=>{try{navigator.clipboard.writeText(L.join('\n'))}catch(e){}alert2('Teks nota disalin.')};o.querySelector('#x3').onclick=()=>{try{window.print()}catch(e){alert2('Cetak tidak tersedia; gunakan Salin teks.')}};o.querySelector('#x4').onclick=()=>thermal(L)}
 let cdb=null,uid=null,SS='loc',pt=null,lastJ={};
 function st0(){const e=document.getElementById('cl');if(e)e.textContent={loc:'💾 Belum masuk',cloud:'☁️ Tersimpan di akun',busy:'⏳ Menyinkronkan…',err:'⚠️ Gagal sinkron'}[SS]}
 const col=()=>window.fbCol();
@@ -387,6 +387,12 @@ const ledSw=dx=>{if(Math.abs(dx)>50)ledFlip(dx<0?1:-1)};
 function ledHtml(){return `<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>📖 Riwayat saldo</b><select style="width:auto;flex:1;min-width:130px" onchange="lf=this.value;render()"><option value="">Semua sumber</option>${ACCS.map(a=>`<option${a===lf?' selected':''}>${a}</option>`).join('')}</select><input id="ldj" type="date" value="${ld}" style="width:auto;flex:1;min-width:130px" onchange="ld=this.value||td();render()"></div>
 <div class="hint">👈 Geser lembaran ke kiri/kanan untuk membuka tanggal lain 👉</div>
 <div class="bkw" ontouchstart="tx=event.touches[0].clientX" ontouchend="ledSw(event.changedTouches[0].clientX-tx)"><div class="bk"><div class="pg" id="pgl">${ledPage()}</div></div></div>`}
+
+const nomT=n=>{const t=String(n==null?'':n).trim();return !t?'-':/^\d+$/.test(t)?rp(+t):t},nomH=n=>esc(nomT(n));
+function escUrl(L){const asc=t=>t.replace(/→/g,'->').replace(/[·•–—]/g,'-').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7E]/g,'?'),b=[0x1B,0x40];
+ L.forEach((t,i)=>{if(i===0)b.push(0x1B,0x45,1);for(const c of asc(t))b.push(c.charCodeAt(0));b.push(0x0A);if(i===0)b.push(0x1B,0x45,0)});
+ b.push(0x1B,0x64,3);return 'intent:base64,'+btoa(String.fromCharCode(...b))+'#Intent;scheme=RawBT;package=ru.a402d.RawBTprinter;end;'}
+function thermal(L){gc('cetak-termal','Cetak nota ke printer termal');location.href=escUrl(L)}
 render();
 </script><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
